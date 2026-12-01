@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#071724" />
+    <meta name="description" content="Laboratorio interactivo 3D para explorar la catálisis enzimática y el modelo llave-cerradura." />
+    <title>Enzima 3D — Laboratorio de catálisis</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <script type="importmap">
+      {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+    </script>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="#inicio" aria-label="Enzima 3D, inicio">
+          <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+          <span class="brand-copy"><strong>ENZIMA<span>3D</span></strong><small>LABORATORIO DE CATÁLISIS</small></span>
+        </a>
+        <div class="topbar-center"><span class="live-dot"></span> SIMULACIÓN EN VIVO</div>
+        <div class="topbar-right"><span class="lesson-tag">BIOLOGÍA · GRUPO 3</span><button id="reset-button" class="reset-button" type="button" title="Restablecer el experimento"><span aria-hidden="true">↺</span><span>Reiniciar</span></button></div>
+      </header>
+
+      <main id="inicio" class="layout">
+        <section class="experiment" aria-labelledby="page-title">
+          <div class="intro-row">
+            <div>
+              <div class="eyebrow"><span class="eyebrow-line"></span> DINÁMICA DE ENZIMAS Y CINÉTICA DE REACCIÓN</div>
+              <h1 id="page-title">Cada forma tiene <em>su función.</em></h1>
+              <p class="intro-copy">Ajusta las condiciones del medio y observa cómo cambia el encuentro entre enzima y sustrato.</p>
+            </div>
+            <div class="lock-key" aria-label="Modelo llave-cerradura"><span class="key-icon">⌑</span><span>MODELO<br /><b>LLAVE—CERRADURA</b></span></div>
+          </div>
+
+          <div class="simulation-card">
+            <div class="simulation-head">
+              <div class="model-status"><span class="status-pip"></span><span id="site-status">SITIO ACTIVO · DISPONIBLE</span></div>
+              <div class="model-tools"><span class="drag-hint"><span aria-hidden="true">⤧</span> Arrastra para explorar</span><button id="camera-button" class="icon-button" type="button" title="Restablecer vista 3D" aria-label="Restablecer vista 3D"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 10a7.5 7.5 0 1 1 .7 4.5M4 4.5v5.8h5.8" /></svg></button></div>
+            </div>
+            <div class="canvas-wrap">
+              <canvas id="molecule-canvas" aria-label="Modelo 3D interactivo de enzima, sustrato e inhibidor"></canvas>
+              <div class="canvas-caption"><span class="caption-mark"></span><span>COMPLEJO ENZIMA—SUSTRATO</span><span class="caption-divider">/</span><span>VISTA MOLECULAR 3D</span></div>
+              <div class="legend"><span><i class="legend-enzyme"></i> Enzima</span><span><i class="legend-substrate"></i> Sustrato</span><span><i class="legend-inhibitor"></i> Inhibidor</span></div>
+              <div id="webgl-fallback" class="webgl-fallback" hidden>Esta vista 3D necesita un navegador con WebGL habilitado. Puedes seguir usando los controles y la explicación.</div>
+            </div>
+            <div class="simulation-foot"><span><span class="tiny-sparkle">✳</span> La animación muestra un ciclo catalítico simplificado</span><span class="cycle-indicator"><i></i> CICLO ACTIVO</span></div>
+          </div>
+
+          <section class="insight-card" aria-live="polite">
+            <div class="insight-icon" aria-hidden="true">✳</div>
+            <div class="insight-content"><div class="insight-label">OBSERVA Y APRENDE</div><p id="explanation">En condiciones cercanas al óptimo, el sustrato encaja en el sitio activo. La enzima facilita la reacción y libera productos sin consumirse.</p></div>
+            <div class="insight-index">01 <span>/ 04</span></div>
+          </section>
+        </section>
+
+        <aside class="controls-panel" aria-label="Controles del experimento">
+          <div class="panel-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> MESA DE EXPERIMENTOS</div><h2>Modifica el entorno</h2></div><span class="tune-icon" aria-hidden="true">⌁</span></div>
+          <p class="panel-subtitle">Mueve una variable para explorar la reacción.</p>
+
+          <div class="control-list">
+            <div class="control-group">
+              <div class="control-label"><label for="ph-slider"><span class="control-symbol ph-symbol">pH</span><span>Acidez del medio</span></label><output id="ph-value" for="ph-slider">7.0</output></div>
+              <input id="ph-slider" class="range ph-range" type="range" min="0" max="14" step="0.1" value="7" aria-label="pH del medio" />
+              <div class="range-scale"><span>Ácido</span><span class="optimum-label">óptimo 7.0</span><span>Básico</span></div>
+            </div>
+            <div class="control-group">
+              <div class="control-label"><label for="temp-slider"><span class="control-symbol temp-symbol">°</span><span>Temperatura</span></label><output id="temp-value" for="temp-slider">37 °C</output></div>
+              <input id="temp-slider" class="range temp-range" type="range" min="0" max="90" step="1" value="37" aria-label="Temperatura en grados Celsius" />
+              <div class="range-scale"><span>0 °C</span><span class="optimum-label">óptimo 37 °C</span><span>90 °C</span></div>
+            </div>
+            <div class="control-group">
+              <div class="control-label"><label for="substrate-slider"><span class="control-symbol substrate-symbol">S</span><span>Concentración de sustrato</span></label><output id="substrate-value" for="substrate-slider">45 mM</output></div>
+              <input id="substrate-slider" class="range substrate-range" type="range" min="0" max="100" step="1" value="45" aria-label="Concentración de sustrato en milimolar" />
+              <div class="range-scale"><span>Escasa</span><span class="optimum-label">más sustrato →</span><span>Abundante</span></div>
+            </div>
+            <div class="control-group inhibitor-group">
+              <div class="control-label"><label for="inhibitor-slider"><span class="control-symbol inhibitor-symbol">⊖</span><span>Inhibidor competitivo</span></label><output id="inhibitor-value" for="inhibitor-slider">0 %</output></div>
+              <input id="inhibitor-slider" class="range inhibitor-range" type="range" min="0" max="100" step="1" value="0" aria-label="Cantidad de inhibidor competitivo" />
+              <div class="range-scale"><span>Ninguno</span><span class="optimum-label">bloquea el sitio activo</span><span>Alto</span></div>
+            </div>
+          </div>
+
+          <section class="readout" aria-label="Resultado de la cinética">
+            <div class="readout-top"><span class="readout-heading">VELOCIDAD DE REACCIÓN</span><span id="enzyme-state" class="state-pill"><i></i> ÓPTIMA</span></div>
+            <div class="rate-row"><strong id="rate-value">42</strong><span class="rate-unit">% <small>de V<sub>máx</sub></small></span><div class="rate-meter" aria-hidden="true"><svg viewBox="0 0 52 52"><circle class="meter-track" cx="26" cy="26" r="21"/><circle id="meter-progress" class="meter-progress" cx="26" cy="26" r="21"/></svg><span>↗</span></div></div>
+            <div class="rate-qualifier"><span id="rate-description">Actividad catalítica</span><span id="km-label">Kₘ aparente 35 mM</span></div>
+            <div class="curve-wrap"><div class="curve-title"><span>RESPUESTA A [S]</span><span>Michaelis—Menten</span></div><svg id="kinetics-curve" viewBox="0 0 300 63" role="img" aria-label="Curva aproximada de velocidad de reacción frente a concentración de sustrato"><path class="curve-grid" d="M8 10H292 M8 31H292 M8 52H292"/><path id="curve-path" class="curve-path" d=""/><circle id="curve-point" class="curve-point" cx="0" cy="0" r="4"/></svg><div class="curve-axis"><span>0</span><span>[S] concentración de sustrato</span><span>100</span></div></div>
+          </section>
+
+          <div class="formula"><span class="formula-mark">ƒ</span><div><span class="formula-title">CINÉTICA ENZIMÁTICA</span><span class="formula-equation">v = V<sub>máx</sub> · [S] / (K<sub>m</sub> + [S])</span></div></div>
+          <button id="optimal-button" class="optimal-button" type="button"><span aria-hidden="true">✳</span> Volver a condiciones óptimas <span aria-hidden="true">→</span></button>
+          <p class="disclaimer">Modelo didáctico simplificado; los valores son relativos y no sustituyen datos experimentales.</p>
+        </aside>
+      </main>
+      <footer class="footer"><span>ENZIMA 3D <i>·</i> APRENDE EXPERIMENTANDO</span><span>MODELO EDUCATIVO <b>01 / 01</b></span></footer>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

@@ -1,0 +1,6 @@
+# Entregables
+
+- [x] **Modelo 3D y ciclo catalítico** — La aplicación incluye una «Visualización 3D interactiva de la enzima, el sustrato, el sitio activo, su unión y la formación de productos.» La vista se sirve desde la ruta principal y el módulo de simulación supera la comprobación de sintaxis.
+- [x] **Controles experimentales y efecto sobre la enzima** — La aplicación incluye «Control de pH para observar sus efectos en la actividad enzimática y la forma del sitio activo.»; «Control de temperatura para mostrar cambios en la actividad y la desnaturalización de la enzima.»; «Control de concentración de sustrato para explorar cómo cambia la velocidad de reacción.»; e «Control de inhibidores para observar cómo interfieren con la unión enzima-sustrato.»
+- [x] **Cinética y explicaciones en español** — La aplicación incluye «Indicador dinámico de velocidad de reacción y estado de la enzima, actualizado según las condiciones seleccionadas.» y «Explicaciones breves en español que conectan los cambios de la simulación con el modelo llave-cerradura y la cinética enzimática.»
+- [x] **Dirección visual aprobada** — Aplicada la dirección «Atlas biofluorescente»: laboratorio molecular oscuro, formas 3D luminosas, exploración científica inmersiva y precisa; colores base #102A43 y #35D0BA, tipografía Space Grotesk.
