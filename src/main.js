@@ -48,6 +48,50 @@ let pointerNdc;
 let dragPlane;
 let draggingSubstrate = false;
 let manualDockUntil = 0;
+const competition = { active: false, turn: 0, scores: [0, 0], until: 0, interval: null };
+
+function renderCompetition() {
+  $('#reaction-count-0').textContent = String(competition.scores[0]);
+  $('#reaction-count-1').textContent = String(competition.scores[1]);
+  $('#player-card-0').classList.toggle('active-player', competition.active && competition.turn === 0);
+  $('#player-card-1').classList.toggle('active-player', competition.active && competition.turn === 1);
+}
+
+function startCompetitionTurn(player) {
+  competition.active = true;
+  competition.turn = player;
+  competition.until = Date.now() + 30000;
+  $('#competition-next').hidden = true;
+  $('#competition-start').hidden = true;
+  $('#competition-status').textContent = `TURNO DE ${$(`#player-name-${player}`).value || `JUGADOR ${player + 1}`}`.toUpperCase();
+  $('#competition-message').textContent = '¡A jugar! Encaja el sustrato tantas veces como puedas.';
+  renderCompetition();
+  clearInterval(competition.interval);
+  competition.interval = window.setInterval(() => {
+    const remaining = Math.max(0, Math.ceil((competition.until - Date.now()) / 1000));
+    $('#competition-clock').textContent = `00:${String(remaining).padStart(2, '0')}`;
+    if (remaining > 0) return;
+    competition.active = false;
+    clearInterval(competition.interval);
+    $('#competition-clock').textContent = '00:00';
+    if (player === 0) {
+      $('#competition-status').textContent = 'CAMBIO DE TURNO';
+      $('#competition-message').textContent = `¡${$('#player-name-0').value} logró ${competition.scores[0]} reacciones! Pasa el dispositivo.`;
+      $('#competition-next').hidden = false;
+    } else {
+      const [a, b] = competition.scores;
+      const n0 = $('#player-name-0').value || 'Jugador 1';
+      const n1 = $('#player-name-1').value || 'Jugador 2';
+      const result = a === b ? `¡Empate! ${a} reacciones cada quien.` : `¡${a > b ? n0 : n1} gana con ${Math.max(a, b)} reacciones!`;
+      $('#competition-status').textContent = a === b ? 'PARTIDA EMPATADA' : '¡TENEMOS GANADOR!';
+      $('#competition-message').textContent = `${result} Marcador final: ${a}–${b}.`;
+      $('#competition-start').hidden = false;
+      $('#competition-start').textContent = 'Jugar revancha';
+      $('#competition-clock').textContent = 'FIN';
+    }
+    renderCompetition();
+  }, 200);
+}
 
 let renderer;
 let scene;
@@ -288,6 +332,10 @@ function setupCanvasDragging() {
       dockMessage.textContent = '¡ENCAJE PERFECTO! +50 XP';
       dockMessage.classList.add('show', 'success');
       totalXP += 50;
+      if (competition.active) {
+        competition.scores[competition.turn] += 1;
+        renderCompetition();
+      }
       updateInterface();
     } else {
       dockMessage.textContent = inPocket ? 'SITIO BLOQUEADO · revisa inhibidor y forma' : 'PRUEBA OTRA VEZ · arrastra hasta la cavidad';
@@ -576,5 +624,12 @@ $('#next-mission').addEventListener('click', () => {
   setMissionStart(missionIndex);
   updateInterface();
 });
+
+$('#competition-start').addEventListener('click', () => {
+  competition.scores = [0, 0];
+  $('#competition-clock').textContent = '00:30';
+  startCompetitionTurn(0);
+});
+$('#competition-next').addEventListener('click', () => startCompetitionTurn(1));
 
 updateInterface();
