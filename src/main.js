@@ -43,6 +43,11 @@ const missions = [
 let missionIndex = 0;
 let missionCleared = false;
 let totalXP = 0;
+let raycaster;
+let pointerNdc;
+let dragPlane;
+let draggingSubstrate = false;
+let manualDockUntil = 0;
 
 let renderer;
 let scene;
@@ -239,7 +244,64 @@ function initScene() {
     particle.position.set(Math.cos(angle) * radius, Math.sin(angle * 1.6) * 1.1, Math.sin(angle) * 1.2);
     scene.add(particle);
   }
+  raycaster = new THREE.Raycaster();
+  pointerNdc = new THREE.Vector2();
+  dragPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), -0.35);
+  setupCanvasDragging();
   resizeRenderer();
+}
+
+function setupCanvasDragging() {
+  const dockMessage = $('#dock-message');
+  const pointerOnCanvas = (event) => {
+    const rect = canvas.getBoundingClientRect();
+    pointerNdc.set(((event.clientX - rect.left) / rect.width) * 2 - 1, -((event.clientY - rect.top) / rect.height) * 2 + 1);
+    raycaster.setFromCamera(pointerNdc, camera);
+  };
+  canvas.addEventListener('pointerdown', (event) => {
+    pointerOnCanvas(event);
+    if (!raycaster.intersectObject(substrate).length) return;
+    draggingSubstrate = true;
+    orbit.enabled = false;
+    canvas.setPointerCapture(event.pointerId);
+    canvas.style.cursor = 'grabbing';
+    event.preventDefault();
+  });
+  canvas.addEventListener('pointermove', (event) => {
+    if (!draggingSubstrate) return;
+    pointerOnCanvas(event);
+    const point = new THREE.Vector3();
+    if (raycaster.ray.intersectPlane(dragPlane, point)) substrate.position.set(point.x, point.y, 0.35);
+  });
+  canvas.addEventListener('pointerup', (event) => {
+    if (!draggingSubstrate) return;
+    draggingSubstrate = false;
+    orbit.enabled = true;
+    canvas.style.cursor = 'grab';
+    const state = values();
+    const kinetic = computeKinetics(state);
+    const inPocket = Math.hypot(substrate.position.x, substrate.position.y - 1.1) < 0.82;
+    const activeSiteOpen = state.inhibitor < 62 && kinetic.structuralIntegrity > 0.3;
+    if (inPocket && activeSiteOpen) {
+      substrate.position.set(0, 1.1, 0.35);
+      manualDockUntil = performance.now() + 1800;
+      dockMessage.textContent = '¡ENCAJE PERFECTO! +50 XP';
+      dockMessage.classList.add('show', 'success');
+      totalXP += 50;
+      updateInterface();
+    } else {
+      dockMessage.textContent = inPocket ? 'SITIO BLOQUEADO · revisa inhibidor y forma' : 'PRUEBA OTRA VEZ · arrastra hasta la cavidad';
+      dockMessage.classList.add('show');
+      dockMessage.classList.remove('success');
+    }
+    window.setTimeout(() => dockMessage.classList.remove('show', 'success'), 1500);
+  });
+  canvas.addEventListener('pointercancel', () => {
+    draggingSubstrate = false;
+    orbit.enabled = true;
+    canvas.style.cursor = 'grab';
+  });
+  canvas.style.cursor = 'grab';
 }
 
 function computeKinetics({ ph, temperature, substrate: substrateAmount, inhibitor: inhibitorAmount }) {
@@ -432,15 +494,22 @@ function animate(now) {
     const release = clamp((cycle - 5.3) / 1.25, 0, 1);
     const retreat = clamp((cycle - 6.5) / 1.25, 0, 1);
     const targetY = canBindThisCycle ? 1.10 : 1.72;
-    substrate.visible = cycle < 6.8;
-    substrate.position.y = 3.12 - approach * (3.12 - targetY) + Math.sin(elapsed * 2.1) * 0.035;
-    substrate.position.x = canBindThisCycle ? 0 : 0.48 + Math.sin(elapsed * 3.2) * 0.1;
-    substrate.rotation.y = Math.sin(elapsed * 0.65) * 0.12;
-    substrate.rotation.z = canBindThisCycle ? Math.sin(elapsed * 1.3) * 0.025 : 0.18;
-    if (cycle >= 3.3 && cycle < 6.8 && canBindThisCycle && state.inhibitor < 62 && kinetic.structuralIntegrity > 0.3) {
-      substrate.position.y = targetY + Math.sin(elapsed * 2.6) * 0.018;
+    if (!draggingSubstrate) {
+      substrate.visible = cycle < 6.8;
+      substrate.position.y = 3.12 - approach * (3.12 - targetY) + Math.sin(elapsed * 2.1) * 0.035;
+      substrate.position.x = canBindThisCycle ? 0 : 0.48 + Math.sin(elapsed * 3.2) * 0.1;
+      substrate.rotation.y = Math.sin(elapsed * 0.65) * 0.12;
+      substrate.rotation.z = canBindThisCycle ? Math.sin(elapsed * 1.3) * 0.025 : 0.18;
+      if (cycle >= 3.3 && cycle < 6.8 && canBindThisCycle && state.inhibitor < 62 && kinetic.structuralIntegrity > 0.3) {
+        substrate.position.y = targetY + Math.sin(elapsed * 2.6) * 0.018;
+      }
     }
     products.visible = cycle >= 5.45 && cycle < 8.55 && canBindThisCycle && kinetic.rate > 1;
+    if (manualDockUntil > now) {
+      substrate.visible = true;
+      substrate.position.set(0, 1.1, 0.35);
+      products.visible = true;
+    }
     const productTravel = products.visible ? retreat : 0;
     productA.position.set(-0.15 - productTravel * 1.1, 0.94 + productTravel * 0.52, 0.82 + productTravel * 0.14);
     productB.position.set(0.18 + productTravel * 0.92, 0.96 + productTravel * 0.76, 0.79 + productTravel * 0.2);

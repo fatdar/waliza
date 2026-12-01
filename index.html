@@ -46,12 +46,13 @@
           <div class="simulation-card">
             <div class="simulation-head">
               <div class="model-status"><span class="status-pip"></span><span id="site-status">SITIO ACTIVO · DISPONIBLE</span></div>
-              <div class="model-tools"><span class="drag-hint"><span aria-hidden="true">⤧</span> Arrastra para explorar</span><button id="camera-button" class="icon-button" type="button" title="Restablecer vista 3D" aria-label="Restablecer vista 3D"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 10a7.5 7.5 0 1 1 .7 4.5M4 4.5v5.8h5.8" /></svg></button></div>
+              <div class="model-tools"><span class="drag-hint"><span aria-hidden="true">⤧</span> Toca y arrastra el sustrato</span><button id="camera-button" class="icon-button" type="button" title="Restablecer vista 3D" aria-label="Restablecer vista 3D"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 10a7.5 7.5 0 1 1 .7 4.5M4 4.5v5.8h5.8" /></svg></button></div>
             </div>
             <div class="canvas-wrap">
               <canvas id="molecule-canvas" aria-label="Modelo 3D interactivo de enzima, sustrato e inhibidor"></canvas>
               <div class="canvas-caption"><span class="caption-mark"></span><span>COMPLEJO ENZIMA—SUSTRATO</span><span class="caption-divider">/</span><span>VISTA MOLECULAR 3D</span></div>
               <div class="legend"><span><i class="legend-enzyme"></i> Enzima</span><span><i class="legend-substrate"></i> Sustrato</span><span><i class="legend-inhibitor"></i> Inhibidor</span></div>
+              <div id="dock-message" class="dock-message" aria-live="polite"></div>
               <div id="webgl-fallback" class="webgl-fallback" hidden>Esta vista 3D necesita un navegador con WebGL habilitado. Puedes seguir usando los controles y la explicación.</div>
             </div>
             <div class="simulation-foot"><span><span class="tiny-sparkle">✳</span> La animación muestra un ciclo catalítico simplificado</span><span class="cycle-indicator"><i></i> CICLO ACTIVO</span></div>
