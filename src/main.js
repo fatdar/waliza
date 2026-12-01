@@ -35,6 +35,15 @@ const values = () => ({
   inhibitor: Number(controls.inhibitor.value),
 });
 
+const missions = [
+  { title: 'Repara el sitio activo', subtitle: 'RETO 01 · RECUPERACIÓN', description: 'La enzima perdió su forma ideal. Ajusta el entorno para que el sustrato vuelva a encajar.', start: { ph: 3.5, temperature: 25, substrate: 30, inhibitor: 30 }, hint: 'Busca un pH cercano a 7 y mantén la enzima en su zona de confort.', checks: (state, kinetic) => [state.ph >= 6.5 && state.ph <= 7.5, state.temperature >= 32 && state.temperature <= 42, state.substrate >= 35, state.inhibitor <= 10, kinetic.rate >= 25] },
+  { title: 'Vence al inhibidor', subtitle: 'RETO 02 · COMPETENCIA', description: 'Un inhibidor ocupa el sitio activo. Reduce su efecto y aporta sustrato para rescatar la velocidad.', start: { ph: 7, temperature: 37, substrate: 25, inhibitor: 75 }, hint: 'El inhibidor compite por el mismo lugar que el sustrato: baja su concentración.', checks: (state, kinetic) => [state.ph >= 6.5 && state.ph <= 7.5, state.temperature >= 32 && state.temperature <= 42, state.substrate >= 55, state.inhibitor <= 25, kinetic.rate >= 35] },
+  { title: 'Evita el colapso térmico', subtitle: 'RETO 03 · DESNATURALIZACIÓN', description: 'La temperatura está dañando la enzima. Restablece una condición segura sin dejar caer la reacción.', start: { ph: 10.5, temperature: 70, substrate: 60, inhibitor: 15 }, hint: 'Enfriar ayuda a recuperar la forma; después ajusta las demás variables.', checks: (state, kinetic) => [state.ph >= 6.2 && state.ph <= 7.8, state.temperature >= 30 && state.temperature <= 42, state.substrate >= 70, state.inhibitor <= 20, kinetic.rate >= 50] },
+];
+let missionIndex = 0;
+let missionCleared = false;
+let totalXP = 0;
+
 let renderer;
 let scene;
 let camera;
@@ -317,6 +326,51 @@ function updateMorphology(kinetic) {
   activeRing.material.opacity = clamp(0.35 + integrity * 0.48, 0.35, 0.83);
 }
 
+const objectiveLabels = [
+  ['pH 6.5–7.5', 'T° 32–42 °C', '[S] ≥ 35 mM', 'Inhibidor ≤ 10%', 'Velocidad ≥ 25%'],
+  ['pH 6.5–7.5', 'T° 32–42 °C', '[S] ≥ 55 mM', 'Inhibidor ≤ 25%', 'Velocidad ≥ 35%'],
+  ['pH 6.2–7.8', 'T° 30–42 °C', '[S] ≥ 70 mM', 'Inhibidor ≤ 20%', 'Velocidad ≥ 50%'],
+];
+
+function renderMissionUI(state, kinetic) {
+  const mission = missions[missionIndex];
+  const checks = mission.checks(state, kinetic);
+  $('#mission-title').textContent = mission.title;
+  $('#mission-subtitle').textContent = mission.subtitle;
+  $('#mission-description').textContent = mission.description;
+  $('#mission-counter').textContent = `MISIÓN ${missionIndex + 1} / ${missions.length}`;
+  $('#score-display').innerHTML = `✦ <b>${totalXP}</b> XP`;
+  $('.mission-progress').querySelectorAll('.mission-step').forEach((step, index) => {
+    step.classList.toggle('complete', index < missionIndex || (index === missionIndex && missionCleared));
+    step.classList.toggle('current', index === missionIndex && !missionCleared);
+  });
+  $('#objective-list').innerHTML = objectiveLabels[missionIndex].map((label, index) => `<span class="objective-chip ${checks[index] ? 'met' : ''}"><i>${checks[index] ? '✓' : '·'}</i>${label}</span>`).join('');
+  $('#check-mission').hidden = missionCleared;
+  $('#next-mission').hidden = !missionCleared;
+  $('#next-mission').textContent = missionIndex === missions.length - 1 ? 'Jugar campaña otra vez →' : 'Siguiente misión →';
+  const feedback = $('#mission-feedback');
+  feedback.classList.toggle('ready', checks.every(Boolean) && !missionCleared);
+  feedback.classList.toggle('victory', missionCleared);
+  if (missionCleared) {
+    feedback.textContent = missionIndex === missions.length - 1
+      ? '¡CAMPAÑA COMPLETADA! Enzima rescatada y 3 misiones superadas. ¡Buen trabajo, bióloga/o!'
+      : `¡MISIÓN SUPERADA! +${Math.round(100 + kinetic.rate)} XP. Ya puedes desbloquear el siguiente reto.`;
+  } else if (checks.every(Boolean)) {
+    feedback.textContent = '¡Objetivos cumplidos! Pulsa «Comprobar misión» para reclamar tu experiencia.';
+  } else {
+    const missing = objectiveLabels[missionIndex].filter((_, index) => !checks[index]);
+    feedback.textContent = `Falta: ${missing.join(' · ')}. ${mission.hint}`;
+  }
+}
+
+function setMissionStart(index) {
+  const start = missions[index].start;
+  controls.ph.value = String(start.ph);
+  controls.temperature.value = String(start.temperature);
+  controls.substrate.value = String(start.substrate);
+  controls.inhibitor.value = String(start.inhibitor);
+}
+
 function updateInterface() {
   const state = values();
   const kinetic = computeKinetics(state);
@@ -356,6 +410,7 @@ function updateInterface() {
   if (enzyme) {
     enzyme.material.emissiveIntensity = kinetic.structuralIntegrity < 0.35 ? 0.5 : 0.72;
   }
+  renderMissionUI(state, kinetic);
 }
 
 function animate(now) {
@@ -413,10 +468,8 @@ function resizeRenderer() {
 
 for (const input of Object.values(controls)) input.addEventListener('input', updateInterface);
 $('#reset-button').addEventListener('click', () => {
-  controls.ph.value = '7';
-  controls.temperature.value = '37';
-  controls.substrate.value = '45';
-  controls.inhibitor.value = '0';
+  setMissionStart(missionIndex);
+  missionCleared = false;
   updateInterface();
 });
 $('#optimal-button').addEventListener('click', () => {
@@ -431,6 +484,28 @@ $('#camera-button').addEventListener('click', () => {
   camera.position.set(5.5, 3.9, 9.2);
   orbit.target.set(0, 0.22, 0);
   orbit.update();
+});
+
+$('#check-mission').addEventListener('click', () => {
+  const state = values();
+  const kinetic = computeKinetics(state);
+  if (missions[missionIndex].checks(state, kinetic).every(Boolean) && !missionCleared) {
+    missionCleared = true;
+    totalXP += Math.round(100 + kinetic.rate);
+  }
+  updateInterface();
+});
+
+$('#next-mission').addEventListener('click', () => {
+  if (missionIndex === missions.length - 1) {
+    missionIndex = 0;
+    totalXP = 0;
+  } else {
+    missionIndex += 1;
+  }
+  missionCleared = false;
+  setMissionStart(missionIndex);
+  updateInterface();
 });
 
 updateInterface();

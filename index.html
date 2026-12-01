@@ -30,11 +30,18 @@
           <div class="intro-row">
             <div>
               <div class="eyebrow"><span class="eyebrow-line"></span> DINÁMICA DE ENZIMAS Y CINÉTICA DE REACCIÓN</div>
-              <h1 id="page-title">Cada forma tiene <em>su función.</em></h1>
-              <p class="intro-copy">Ajusta las condiciones del medio y observa cómo cambia el encuentro entre enzima y sustrato.</p>
+              <h1 id="page-title">La misión: <em>rescata la catálisis.</em></h1>
+              <p class="intro-copy">Ajusta el laboratorio, supera cada reto y ayuda a la enzima a completar su reacción.</p>
             </div>
             <div class="lock-key" aria-label="Modelo llave-cerradura"><span class="key-icon">⌑</span><span>MODELO<br /><b>LLAVE—CERRADURA</b></span></div>
           </div>
+
+          <section class="game-console" aria-label="Misión actual">
+            <div class="game-topline"><span class="game-kicker"><i></i> CAMPAÑA · LABORATORIO MOLECULAR</span><span id="score-display" class="score-display">✦ <b>0</b> XP</span></div>
+            <div class="mission-progress" aria-label="Progreso de campaña"><span class="mission-step current"></span><span class="mission-step"></span><span class="mission-step"></span><span id="mission-counter">MISIÓN 1 / 3</span></div>
+            <div class="mission-main"><div class="mission-copy"><span id="mission-subtitle" class="mission-subtitle">RETO 01 · RECUPERACIÓN</span><h2 id="mission-title">Repara el sitio activo</h2><p id="mission-description">La enzima perdió su forma ideal. Ajusta el entorno para que el sustrato vuelva a encajar.</p><div id="objective-list" class="objective-list"></div></div><div class="mission-actions"><button id="check-mission" class="check-mission" type="button"><span>Comprobar misión</span><span aria-hidden="true">→</span></button><button id="next-mission" class="next-mission" type="button" hidden>Continuar al siguiente reto <span aria-hidden="true">→</span></button></div></div>
+            <p id="mission-feedback" class="mission-feedback" aria-live="polite">Ajusta los cuatro controles hasta completar los objetivos y comprueba tu resultado.</p>
+          </section>
 
           <div class="simulation-card">
             <div class="simulation-head">
@@ -63,23 +70,23 @@
 
           <div class="control-list">
             <div class="control-group">
-              <div class="control-label"><label for="ph-slider"><span class="control-symbol ph-symbol">pH</span><span>Acidez del medio</span></label><output id="ph-value" for="ph-slider">7.0</output></div>
-              <input id="ph-slider" class="range ph-range" type="range" min="0" max="14" step="0.1" value="7" aria-label="pH del medio" />
+              <div class="control-label"><label for="ph-slider"><span class="control-symbol ph-symbol">pH</span><span>Acidez del medio</span></label><output id="ph-value" for="ph-slider">3.5</output></div>
+              <input id="ph-slider" class="range ph-range" type="range" min="0" max="14" step="0.1" value="3.5" aria-label="pH del medio" />
               <div class="range-scale"><span>Ácido</span><span class="optimum-label">óptimo 7.0</span><span>Básico</span></div>
             </div>
             <div class="control-group">
-              <div class="control-label"><label for="temp-slider"><span class="control-symbol temp-symbol">°</span><span>Temperatura</span></label><output id="temp-value" for="temp-slider">37 °C</output></div>
-              <input id="temp-slider" class="range temp-range" type="range" min="0" max="90" step="1" value="37" aria-label="Temperatura en grados Celsius" />
+              <div class="control-label"><label for="temp-slider"><span class="control-symbol temp-symbol">°</span><span>Temperatura</span></label><output id="temp-value" for="temp-slider">25 °C</output></div>
+              <input id="temp-slider" class="range temp-range" type="range" min="0" max="90" step="1" value="25" aria-label="Temperatura en grados Celsius" />
               <div class="range-scale"><span>0 °C</span><span class="optimum-label">óptimo 37 °C</span><span>90 °C</span></div>
             </div>
             <div class="control-group">
-              <div class="control-label"><label for="substrate-slider"><span class="control-symbol substrate-symbol">S</span><span>Concentración de sustrato</span></label><output id="substrate-value" for="substrate-slider">45 mM</output></div>
-              <input id="substrate-slider" class="range substrate-range" type="range" min="0" max="100" step="1" value="45" aria-label="Concentración de sustrato en milimolar" />
+              <div class="control-label"><label for="substrate-slider"><span class="control-symbol substrate-symbol">S</span><span>Concentración de sustrato</span></label><output id="substrate-value" for="substrate-slider">30 mM</output></div>
+              <input id="substrate-slider" class="range substrate-range" type="range" min="0" max="100" step="1" value="30" aria-label="Concentración de sustrato en milimolar" />
               <div class="range-scale"><span>Escasa</span><span class="optimum-label">más sustrato →</span><span>Abundante</span></div>
             </div>
             <div class="control-group inhibitor-group">
-              <div class="control-label"><label for="inhibitor-slider"><span class="control-symbol inhibitor-symbol">⊖</span><span>Inhibidor competitivo</span></label><output id="inhibitor-value" for="inhibitor-slider">0 %</output></div>
-              <input id="inhibitor-slider" class="range inhibitor-range" type="range" min="0" max="100" step="1" value="0" aria-label="Cantidad de inhibidor competitivo" />
+              <div class="control-label"><label for="inhibitor-slider"><span class="control-symbol inhibitor-symbol">⊖</span><span>Inhibidor competitivo</span></label><output id="inhibitor-value" for="inhibitor-slider">30 %</output></div>
+              <input id="inhibitor-slider" class="range inhibitor-range" type="range" min="0" max="100" step="1" value="30" aria-label="Cantidad de inhibidor competitivo" />
               <div class="range-scale"><span>Ninguno</span><span class="optimum-label">bloquea el sitio activo</span><span>Alto</span></div>
             </div>
           </div>
