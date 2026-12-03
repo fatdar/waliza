@@ -32,8 +32,6 @@ El ciclo visual es deliberadamente esquemático: anima aproximación y unión, m
 | `index.html` | Contenido, controles, panel de resultados, misiones, competencia, canvas 3D y carga del módulo. |
 | `src/main.js` | Modelo cinético, escena Three.js, interacción de arrastre, objetivos/XP, temporizadores y marcador. |
 | `style.css` | Sistema visual biofluorescente, estados de controles y adaptación a móvil. |
-| `manus-routes.json` | Declaración de la ruta pública raíz para el despliegue estático. |
-| `TODO.md` | Registro de los entregables implementados. |
 
 ## Uso local
 
@@ -44,6 +42,10 @@ python3 -m http.server 3000 --bind 0.0.0.0
 ```
 
 Abre `http://localhost:3000` en un navegador moderno. Se recomienda un navegador con WebGL habilitado. Si WebGL no está disponible, se muestra un aviso y los controles y explicaciones siguen siendo utilizables.
+
+## Publicación con GitHub Pages
+
+En el repositorio, abre **Settings → Pages**. En **Build and deployment**, elige **Deploy from a branch**, selecciona `main` y la carpeta `/(root)`, y guarda. El sitio se publica en `https://<usuario>.github.io/waliza/`. Las rutas a CSS y JavaScript son relativas para que carguen correctamente bajo esa subruta. Como el proyecto importa Three.js y las fuentes desde CDNs, la primera carga necesita conexión a Internet.
 
 ### Jugar
 
@@ -59,10 +61,6 @@ No hay suite de pruebas automatizadas ni dependencias locales de npm. Estas comp
 
 ```sh
 node --check src/main.js
-mkdir -p dist/src
-cp index.html style.css dist/
-cp src/main.js dist/src/main.js
-cp manus-routes.json dist/
 python3 -m http.server 3000 --bind 0.0.0.0
 ```
 
