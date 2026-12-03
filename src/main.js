@@ -57,13 +57,17 @@ function renderCompetition() {
   $('#player-card-1').classList.toggle('active-player', competition.active && competition.turn === 1);
 }
 
+function playerName(player) {
+  return $(`#player-name-${player}`).value.trim() || `Jugador ${player + 1}`;
+}
+
 function startCompetitionTurn(player) {
   competition.active = true;
   competition.turn = player;
   competition.until = Date.now() + 30000;
   $('#competition-next').hidden = true;
   $('#competition-start').hidden = true;
-  $('#competition-status').textContent = `TURNO DE ${$(`#player-name-${player}`).value || `JUGADOR ${player + 1}`}`.toUpperCase();
+  $('#competition-status').textContent = `TURNO DE ${playerName(player)}`.toUpperCase();
   $('#competition-message').textContent = '¡A jugar! Encaja el sustrato tantas veces como puedas.';
   renderCompetition();
   clearInterval(competition.interval);
@@ -76,12 +80,12 @@ function startCompetitionTurn(player) {
     $('#competition-clock').textContent = '00:00';
     if (player === 0) {
       $('#competition-status').textContent = 'CAMBIO DE TURNO';
-      $('#competition-message').textContent = `¡${$('#player-name-0').value} logró ${competition.scores[0]} reacciones! Pasa el dispositivo.`;
+      $('#competition-message').textContent = `¡${playerName(0)} logró ${competition.scores[0]} reacciones! Pasa el dispositivo.`;
       $('#competition-next').hidden = false;
     } else {
       const [a, b] = competition.scores;
-      const n0 = $('#player-name-0').value || 'Jugador 1';
-      const n1 = $('#player-name-1').value || 'Jugador 2';
+      const n0 = playerName(0);
+      const n1 = playerName(1);
       const result = a === b ? `¡Empate! ${a} reacciones cada quien.` : `¡${a > b ? n0 : n1} gana con ${Math.max(a, b)} reacciones!`;
       $('#competition-status').textContent = a === b ? 'PARTIDA EMPATADA' : '¡TENEMOS GANADOR!';
       $('#competition-message').textContent = `${result} Marcador final: ${a}–${b}.`;
@@ -416,6 +420,7 @@ function explanationFor(state, kinetic) {
 }
 
 function updateMorphology(kinetic) {
+  if (!enzymeGeometry) return;
   const position = enzymeGeometry.attributes.position;
   const deformation = 1 - kinetic.structuralIntegrity;
   for (let i = 0; i < position.array.length; i += 3) {
